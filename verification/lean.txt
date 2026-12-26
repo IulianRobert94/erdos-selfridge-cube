@@ -1,0 +1,88 @@
+def Window.ThetaBound : Prop :=
+∀ (y : ℝ), Real.exp 30 ≤ y → |Chebyshev.theta y - y| ≤ 244e-4 * y / Real.log y ^ 3
+def Window.Blocks : Prop :=
+∀ (k : ℕ), 2000000 ≤ k → k < 22000000000000 → Window.Packet k
+def Window.Initial : Prop :=
+∀ (k n : ℕ), 239 ≤ k → k < 2000000 → 2 * k ≤ n → n ≤ k ^ 2 → Window.Hit k n
+def Window.Low : Prop :=
+∀ (k n : ℕ), 239 ≤ k → k + 2 ≤ n → n < 2 * k → ¬Window.Good k n
+def Window.Small : Prop :=
+∀ (k n : ℕ), 16 < k → k < 239 → k + 2 ≤ n → n ≤ k ^ 2 → (Window.Good k n ↔ k = 28 ∧ n = 284)
+def Window.Good : ℕ → ℕ → Prop :=
+fun k n => ∀ (p : ℕ), Nat.Prime p → p ≤ k → ¬p ∣ n.choose k
+def Window.Hit : ℕ → ℕ → Prop :=
+fun k n => ∃ p, Nat.Prime p ∧ k < 2 * p ∧ p ≤ k ∧ p ∣ n.choose k ∧ n % p < k % p
+def Cubic.Row : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun k n u p q r s a b c d f j =>
+  2 * u ≤ k ∧
+    Window.Top k p ∧
+      Window.Top k q ∧
+        Window.Top k r ∧
+          Window.Top k s ∧
+            p ≤ s ∧
+              q ≤ s ∧
+                r ≤ s ∧
+                  0 < a ∧
+                    0 < b ∧
+                      0 < c ∧
+                        0 < d ∧
+                          a + c = b + d ∧
+                            a * q * r * s + c * p * q * s = f + b * p * r * s + d * p * q * r ∧
+                              j * (p * q * r * s) + 2 * (s - u) * (a + c) * p * q * r ≤ n * f ∧
+                                n * f + 2 * (s - u) * (a + c) * p * q * r ≤ (j + 1) * (p * q * r * s)
+def Cubic.Quadruples : Prop :=
+∀ (k n : ℕ),
+  20000 ≤ k → k < 2 * 10 ^ 23 → k ^ 2 < n → n ≤ k ^ 3 → ∃ u p q r s a b c d f j, Row k n u p q r s a b c d f j
+def Cubic.InitialAll : Prop :=
+∀ (k n : ℕ), 36 ≤ k → k < 20000 → k ^ 2 < n → n ≤ k ^ 3 → ¬Window.Good k n
+def Cubic.InitialDigits : Prop :=
+∀ (k n : ℕ), 287 ≤ k → k < 20000 → k ^ 2 < n → n ≤ k ^ 3 → Window.Hit k n
+def Cubic.Cutoff : ℕ → Prop :=
+fun z => ∀ (k n : ℕ), z ≤ k → 2 * k ≤ n → n ≤ k ^ 3 → ∃ p, Nat.Prime p ∧ k < 2 * p ∧ p ≤ k ∧ p ∣ n.choose k
+def Cubic.AllCutoff : ℕ → Prop :=
+fun z => ∀ (k n : ℕ), z ≤ k → k + 2 ≤ n → n ≤ k ^ 3 → ∃ p, Nat.Prime p ∧ p ≤ k ∧ p ∣ n.choose k
+Cubic.many_carries {X : ℝ} {k n : ℕ} (th : Window.ThetaBound) (big : 10 ^ 23 ≤ X) (hx : ↑k = 2 * X)
+  (nl : 4 * X ^ 2 ≤ ↑n) (nu : ↑n * 4000000000 * Real.log X ^ 7 ≤ X ^ 4) :
+  0.14 * (X / (64 * Real.log X)) < Real.log X * ↑{p ∈ Window.primes X (X + X / (64 * Real.log X)) | n % p < k % p}.card
+Cubic.wide_range {X : ℝ} {k n : ℕ} (th : Window.ThetaBound) (big : 10 ^ 23 ≤ X) (hx : ↑k = 2 * X) (nl : 4 * X ^ 2 ≤ ↑n)
+  (nu : ↑n * 4000000000 * Real.log X ^ 7 ≤ X ^ 4) : Window.Hit k n
+Cubic.cube_large {k n : ℕ} (th : Window.ThetaBound) (big : 2 * 10 ^ 23 ≤ k) (nl : k ^ 2 ≤ n) (nu : n ≤ k ^ 3) :
+  Window.Hit k n
+Cubic.beyond_square (th : Window.ThetaBound) (mid : Quadruples) {k n : ℕ} (hk : 20000 ≤ k) (hn : k ^ 2 < n)
+  (hu : n ≤ k ^ 3) : Window.Hit k n
+Cubic.units_carry (th : Window.ThetaBound) (mid : Quadruples) (init : InitialDigits) (pairs : Window.Blocks)
+  (first : Window.Initial) (k n : ℕ) (hk : 287 ≤ k) (hn : 2 * k ≤ n) (hu : n ≤ k ^ 3) :
+  ∃ p, Nat.Prime p ∧ k < 2 * p ∧ p ≤ k ∧ p ∣ n.choose k ∧ n % p < k % p
+Cubic.sharp_upper_half (th : Window.ThetaBound) (mid : Quadruples) (init : InitialDigits) (pairs : Window.Blocks)
+  (first : Window.Initial) : IsLeast {z | Cutoff z} 287
+Cubic.cubic_conjecture (th : Window.ThetaBound) (mid : Quadruples) (init : InitialAll) (pairs : Window.Blocks)
+  (first : Window.Initial) (small : Window.Small) (low : Window.Low) (k n : ℕ) (hk : 35 < k) (hn : k + 2 ≤ n)
+  (hu : n ≤ k ^ 3) : ∃ p, Nat.Prime p ∧ p ≤ k ∧ p ∣ n.choose k
+Cubic.sharp_cubic (th : Window.ThetaBound) (mid : Quadruples) (init : InitialAll) (pairs : Window.Blocks)
+  (first : Window.Initial) (small : Window.Small) (low : Window.Low) : IsLeast {z | AllCutoff z} 36
+'Cubic.digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.fails_at_35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.fails_at_286' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.scaled_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.hit_of_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.first_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.second_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.kernel_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.shift_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.direct_curved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.shifted_curved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.direct_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.shift_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.reciprocal_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.kernel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.kernel_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.make_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.Scale.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.many_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.wide_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.cube_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.beyond_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.units_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.sharp_upper_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.cubic_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cubic.sharp_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]

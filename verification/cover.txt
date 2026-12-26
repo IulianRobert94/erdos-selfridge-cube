@@ -1,0 +1,4 @@
+cube-low.txt: 1331 blocks, 9615 quadruples, 10000 through 2005106
+cube-mid.txt: 1247 blocks, 23052 quadruples, 2000000 through 1004816971
+cube-progressions.txt: 1807 blocks, 53079 quadruples, 1000000000 through 100054087553168685499530
+complete

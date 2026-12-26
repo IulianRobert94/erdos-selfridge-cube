@@ -1,0 +1,411 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={The cubic conjecture for the Erdős–Selfridge function and the sharp threshold 287},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{The Erd\H{o}s--Selfridge function}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\bit}{\ell}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\DeclareMathOperator{\rad}{rad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathrm{1}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ph}{\varphi}
+\newcommand{\negl}{o_{\Prob}(1)}
+\newcommand{\dlt}{\mathop{\longrightarrow}\limits^{\mathrm d}}
+\newcommand{\wt}{\widetilde}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\MH}{\widehat M}
+\newcommand{\tht}{\vartheta}
+\newcommand{\sL}{s_L}
+\newcommand{\q}{Q_{c,q}}
+\newcommand{\Xq}{Q_{c,q}(X)}
+\newcommand{\Kcmp}{k\asymp L}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\vph}{\varphi}
+\newcommand{\ind}{\mathrm{1}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\law}{\mathcal L}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Ts}{\mathcal T}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dnn}{D_{n,k}}
+\newcommand{\Rnk}{R(n,k)}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\epssmall}{\eta}
+\newcommand{\vv}{\mathcal V}
+\newcommand{\eeh}[1]{e\left(#1\right)}
+\numberwithin{equation}{section}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}The cubic conjecture for the Erd\H{o}s--Selfridge\\function and the sharp threshold 287\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+\noindent\textbf{Abstract.}
+We prove $g(k)>k^3$ for every $k>35$, where $g(k)$ is the least integer $n>k+1$ such that all prime factors of $\binom nk$ exceed $k$. This answers a conjecture of Erd\H{o}s, Lacampagne and Selfridge from 1993. We also obtain a sharp localized result. For every $k\ge287$ and every $2k\le n\le k^3$ some prime in $(k/2,k]$ divides $\binom nk$. The proof combines the companion result for $n\le k^2$ with a finite covering by explicit prime quadruples and a van der Corput estimate. For $X=k/2\ge10^{23}$ a reciprocal sum estimate yields more than $0.14X/(64\log^2 X)$ suitable primes for every $k^2\le n\le X^4/(4\cdot10^9\log^7 X)$. We formalize the deduction of this estimate from a published bound for $\vartheta$ in Lean, including the exponential sum argument.
+
+\section{Statements}
+
+Call a pair $(k,n)$ \emph{good} if no prime at most $k$ divides $\binom nk$. Define
+\[
+  g(k)=\min\{n>k+1:(k,n)\text{ is good}\}\qquad(k\ge2).
+\]
+Erd\H{o}s, Lacampagne and Selfridge proposed two explicit lower bounds, one quadratic and one cubic, in \cite[p.~218, after Corollary~2]{ELS}. The quadratic bound is treated in the companion paper \cite{A}. Here we prove the cubic bound.
+
+\begin{theorem}\label{th:main}
+For every integer $k>35$, one has $g(k)>k^3$.
+\end{theorem}
+The endpoint is sharp since $\binom{37619}{35}$ is coprime to $35!$ and $37619<35^3$.
+
+\begin{theorem}\label{th:window}
+For every integer $k\ge287$ and every integer $n$ with $2k\le n\le k^3$, there is a prime $p$ with
+\[
+   k/2<p\le k,\qquad p\mid\binom nk,\qquad n\bmod p<k\bmod p .
+\]
+At $k=286$, $n=15\,018\,454$ there is no such prime divisor even without the digit constraint.
+\end{theorem}
+
+The second theorem extends the range of the prime-window question \cite{IIS} from $n<k^2$ to $n\le k^3$, with a change in the optimal threshold from $239$ to $287$. Both theorems concern explicit ranges. Konyagin's lower bound $g(k)\gg\exp(c(\log k)^2)$, with $c>0$ absolute, already implies Theorem~\ref{th:main} for all sufficiently large $k$ \cite{Ko,SSW}.
+
+For $k>35$ we may assume $k^2<n\le k^3$. Indeed \cite{A} excludes all good pairs for $k+2\le n\le k^2$ in this range of $k$, and gives the prime in Theorem~\ref{th:window} through $k^2$ for every $k\ge239$. Put
+\[
+ X=\frac k2,\qquad 4X^2<n\le 8X^3.
+\]
+We give the large-range argument for $X\ge10^{23}$, then the finite verification. In the large range it suffices to obtain a prime whose units digit test alone proves the divisibility. This remains true down to $k=287$ in the range $k^2<n\le k^3$.
+
+\section{Four primes and one integer}
+
+Suppose there is no prime $X<p\le 2X$ such that $n\bmod p<k-p$. By the base-$p$ digit criterion \cite[Lemma~1]{ELS} any such prime would divide $\binom nk$. The absence of such a prime implies
+\begin{equation}\label{eq:error}
+ u_p=\left\lfloor \frac np\right\rfloor+1,\qquad
+ 0<u_p-\frac np\le \frac{2(p-X)}p
+ \qquad(X<p\le 2X).
+\end{equation}
+
+Take four primes $X<p_0<p_1<p_2<p_3\le2X$ of the form
+$p_i=p_0+q t_i$, where $q$ is a positive integer and $0=t_0<t_1<t_2<t_3$ are integers. Write
+\[
+ P=\prod_{i=0}^3 p_i,\qquad
+ D_i=\prod_{j\ne i}|t_i-t_j|.
+\]
+Choose a common positive multiple $C$ of the $D_i$ and put $a_i=C/D_i$.
+
+\begin{lemma}\label{lem:four}
+With $W=a_0+a_2=a_1+a_3$ one has
+\[
+ \left|\frac{nq^3 C}{P}-\sum_{i=0}^3(-1)^i a_i u_{p_i}\right|
+  < \frac{2(p_3-X)}{p_3}W .
+\]
+\end{lemma}
+
+\begin{proof}
+The partial fractions identity
+\[
+  \frac1{\prod_{i=0}^3 (z+qt_i)}
+  =\frac1{q^3}\sum_{i=0}^3\frac{(-1)^i}{D_i(z+qt_i)}
+\]
+follows by comparing the residues at the four poles. The coefficient of $1/z$ at infinity gives $\sum_i(-1)^i a_i=0$. Substitute $z=p_0$ and multiply by $nq^3C$. The errors of \eqref{eq:error} are strictly positive. Each of the two sums of errors with positive weights is therefore in $(0,2(p_3-X)W/p_3]$. Subtracting them proves the strict inequality.
+\end{proof}
+
+\section{A reciprocal sum on the integers}\label{large}
+
+Let $X\ge10^{23}$, $L=\log X$ and $H=X/(64L)$. The following estimate extends the cubic range and counts the primes that work.
+\begin{theorem}\label{th:wide}
+For integers $k=2X$ and
+\[
+  4X^2\le n\le \frac{X^4}{4\cdot 10^9 L^7},
+\]
+more than $0.14H/L$ primes $p\in(X,X+H]$ satisfy $n\bmod p<k-p$.
+\end{theorem}
+Here $X$ may be a half-integer. We record useful inequalities
+\begin{equation}\label{scales}
+ L\ge50,\quad \sqrt X\ge37\,500 L^4,\quad
+ X\ge 7\cdot10^{10} L^7,\quad H\ge10^9 L^4 .
+\end{equation}
+For $L\le53$ the second follows by substitution. For $L\ge53$ use $L\le53\exp((L-53)/8)$ and $e^{53}>10^{23}$. The others follow directly. In particular $8X^3$ lies below the upper bound in Theorem~\ref{th:wide}.
+
+We give a van der Corput estimate with explicit constants. Write $c(x)=\cos(2\pi x)$, $s(x)=\sin(2\pi x)$, $\Delta f(m)=f(m+1)-f(m)$ and
+$\Sigma(f)=\sum_{m\in I}c(f(m))$ for an interval $I$ of $N$ consecutive integers. The phase is defined also beyond $I$ when taking differences.
+
+\begin{lemma}\label{curvature}
+If $0<t\le1/10$ and $t^2\le\Delta^2 f(m)\le 2t^2$ for every $m\in I$, then
+\[
+ \Sigma(f)\le 7(Nt+1/t).
+\]
+\end{lemma}
+\begin{proof}
+Group the indices by $u=\lfloor\Delta f(m)\rfloor$. There are at most $2Nt^2+2$ groups. In one group let $v_m=\Delta f(m)-u$. The ranges $v_m<t$ and $v_m>1-t$ each contain at most $1/t+1$ indices by the spacing bound. In the remaining interval $[a,b]$ let $w_m=\cot(\pi v_m)$. These weights decrease and $|w_m|\le1/(2t)$ by concavity of the sine.
+The addition formulas give
+\[
+ c(f(m))+c(f(m+1))=w_m\big(s(f(m+1))-s(f(m))\big).
+\]
+On summing, the right side is at most
+$|w_b|+|w_a|+(w_a-w_b)\le2/t$. The two end terms on the left then give $\sum_{m=a}^b c(f(m))\le1/t+1$. The sum per group is at most $3(1/t+1)$, including empty subintervals. Multiplication gives the assertion.
+\end{proof}
+
+Define the nonnegative kernel
+\[
+ K_D(g)=\sum_{i,j=0}^{D-1} c(g(i)-g(j))
+       =\left(\sum_{i<D}c(g(i))\right)^2+
+        \left(\sum_{i<D}s(g(i))\right)^2 .
+\]
+When $\sum_{m\in I} c(g_m(i)-g_m(j))\le Y$ for all $i<j<D$ and $Y\ge0$, direct expansion gives
+\begin{equation}\label{kernel}
+  \sum_{m\in I} K_D(g_m)\le D(N+DY).
+\end{equation}
+In particular take $g_m(i)=f(m+32i)$. Each shift changes $\Sigma(f)$ by at most $64D$. By Cauchy--Schwarz, for $D\ge1$ we get
+\begin{equation}\label{shift}
+ \Sigma(f)\le 64D+\sqrt{N(N+DY)/D}.
+\end{equation}
+
+\begin{lemma}\label{sums}
+Let $I$ consist of the integers in $(X,X+H]$. If $4X^2\le w$ and $1.8\cdot10^9 L^6w\le X^4$, then
+\[
+      \sum_{m\in I}c(w/m)\le0.3 H/L .
+\]
+\end{lemma}
+\begin{proof}
+Write $f(m)=w/m$ and $\mu=w/X^3$. We have $N\le1.001H$. All arguments in the calculations below, including shifts, are between $X$ and $1.01X$ by \eqref{scales}. For $\mu\le1/(625L^2)$ put $t=\sqrt\mu$. The identity
+\[
+  \Delta^2 f(m)=\frac{2w}{m(m+1)(m+2)}
+\]
+gives the hypotheses of Lemma~\ref{curvature}. Here $tL\le0.04$ and $1/t\le\sqrt X/2\le0.001H/L$, giving the result.
+
+For $\mu\ge1/(625L^2)$ take $D=\lceil64L^2\rceil\le65L^2$. Fix $i<j<D$ and let $d=32(j-i)$. For $F(m)=f(m+32i)-f(m+32j)$ we have
+\[
+ \frac{5dw}{X^4}\le\Delta^2 F(m)\le\frac{6dw}{X^4}
+\]
+by summing $d$ instances of
+\[
+ \Delta^2 f(r)-\Delta^2 f(r+1)=\frac{6w}{r(r+1)(r+2)(r+3)} .
+\]
+Set $t^2=5dw/X^4$. Using $32\le d\le2080L^2$ and the bounds on $w$ gives
+\[
+  tL^2\le0.0025,\qquad t^2 L^2 X\ge1/4,\qquad
+  1/t\le2L\sqrt X\le 0.0035 H/L^2 .
+\]
+Lemma~\ref{curvature} bounds $\Sigma(F)$ by $Y=0.044H/L^2$.
+Since $1.001(1.001/64+0.044)<0.25^2$ we have $\sqrt{N(N+DY)/D}\le 0.25H/L$. Also $64D\le0.05H/L$ by \eqref{scales}. Now use \eqref{shift}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:wide}]
+The only external analytic input is the estimate of Broadbent, Kadiri, Lumley, Ng and Wilk~\cite{BKLNW},
+\begin{equation}\label{theta}
+ |\vartheta(x)-x|\le0.0244\,x/(\log x)^3\qquad (x\ge e^{30}),
+ \qquad \vartheta(x)=\sum_{p\le x}\log p .
+\end{equation}
+The error is at most $0.001H$ at each endpoint of $I$, and each prime contributes at most $1.001L$. Thus the number $M$ of primes in $I$ satisfies $ML\ge0.99H$.
+
+Let $R=\lceil 2.2L\rceil\le2.22L$ and take $g_m(i)=in/m$ for $0\le i<R$. For $i<j$ we may apply Lemma~\ref{sums} with $w=(j-i)n$. The lower bound is automatic and the upper follows from $1.8\cdot2.22<4$. Therefore \eqref{kernel} gives
+\[
+    \sum_{m\in I} K_R(g_m)\le R(N+0.3RH/L).
+\]
+Let $A$ count the primes $p$ in $I$ for which $n\bmod p\ge k-p$. For each of these, \eqref{eq:error} places $n/p$ within $2H/X$ of an integer. Each $(i-j)n/p$ is then within $2RH/X\le0.070$ of an integer. Its cosine $c$ is at least $0.90$, using $\cos(2y)\ge1-2y^2$ and $\pi<3.15$. Thus $K_R(g_p)\ge0.90R^2$ at every such prime. The kernel is nonnegative at the other integers. This forces
+\[
+  1.98 AL\le0.90AR\le N+0.3RH/L\le1.667H.
+\]
+It follows that $AL<0.85H$, so $(M-A)L>0.14H$.
+\end{proof}
+
+\section{Covering the finite range by prime quadruples}
+
+We describe a certificate for every $10^4\le X\le10^{23}$. The check is an integer computation. For each block $U\le X\le B$ we exclude every integer $n$ in
+\[
+ [4U^2,8B^3].
+\]
+This covers $4X^2<n\le8X^3$. The rows of a block give four primes $B<p_0<p_1<p_2<p_3\le2U$ and an integer $j\ge0$. Use $q=1$ in Section~2, $t_i=p_i-p_0$ and $C=\operatorname{lcm}(D_0,D_1,D_2,D_3)$. Set
+\[
+   R_* = 2(p_3-U)W p_0p_1p_2.
+\]
+If \eqref{eq:error} holds then $nC/P$ has distance less than $R_*/P$ from an integer. In particular it cannot belong to $[j+R_*/P,j+1-R_*/P]$. One row therefore forbids the integer interval
+\begin{equation}\label{eq:cover}
+ \left[\left\lceil\frac{jP+R_*}C\right\rceil,\,
+       \left\lfloor\frac{(j+1)P-R_*}C\right\rfloor\right].
+\end{equation}
+
+The verifier checks the primes and the displayed inequalities for each row. Within each block it sorts the intervals by their left endpoints, starts at $4U^2$, and advances past every covered integer. It checks that no gap occurs before passing $8B^3$. It also checks that the next block starts at $B$. Here are the three parts of the certificate.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+File & Required range of $X$ & Blocks & Rows\\
+\midrule
+\file{cube-low.txt} & $10^4$ to $2\cdot10^6$ & $1\,331$ & $9\,615$\\
+\file{cube-mid.txt} & $2\cdot10^6$ to $10^9$ & $1\,247$ & $23\,052$\\
+\file{cube-progressions.txt} & $10^9$ to $10^{23}$ & $1\,807$ & $53\,079$\\
+\midrule
+Total & & $4\,385$ & $85\,746$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rows in the first file give $U,B,p_0,p_1,p_2,p_3,j$. The other two files give only $U,p_0,d$. In these rows $p_i=p_0+id$, $j=0$ and $B=U+\lfloor bU/1000\rfloor$, with $b=5$ in the second file and $b=18$ in the third.
+
+For an arithmetic progression, $C=6d^3$ and the four weights are $1,3,3,1$. This explains the construction. Changing $d$ by a constant factor moves the forbidden interval by approximately the cube of that factor. We looked for progressions with successive steps of ratio at most $1.6$ and chose steps with many small prime divisors to make the search easier. Near the lower end where the steps would be too small, the search also used unequally spaced points. All conclusions rely only on the integer checks in \eqref{eq:cover} and the primality of the displayed points.
+
+\subsection*{Primality}
+
+All $342\,984$ prime entries, counted with repetition, satisfy
+\[
+ 37<p_i<318\,665\,857\,834\,031\,151\,167\,461.
+\]
+At this size Sorenson and Webster \cite[Theorem~1.1]{SW} prove that passing the strong probable prime tests for the first twelve prime bases implies primality. The standalone verifier uses precisely these tests and checks both bounds for every entry. This invokes the published result including its computational component. We also checked the same entries separately with \file{fmpz.is_prime} in \file{python-flint} 0.9.0. No probabilistic primality test on its own is used to establish a claim.
+
+\section{The initial range and the two sharp endpoints}
+
+It remains to check $k<20\,000$ for $k^2<n\le k^3$. We give the congruence search in detail. It extends the two-prime search of \cite{Im} to three primes and groups consecutive columns.
+
+Let $a,p,q,r,s$ be consecutive primes and form each nonempty integer interval
+\[
+ [\ell,b]=[2a,2p-1]\cap[k_0,19\,999] .
+\]
+The two searches have $k_0=36$ and $k_0=239$. The programs check that all the intervals are covered and $s\le\ell$. For $k$ in such an interval all of $p,q,r,s$ lie in $(k/2,k]$. By \eqref{eq:error}, any survivor must satisfy
+\[
+\begin{gathered}
+ n\equiv-i\pmod p,\quad n\equiv-j\pmod q,\quad n\equiv-l\pmod r,\\
+ 1\le i\le2p-\ell,\quad 1\le j\le2q-\ell,\quad 1\le l\le2r-\ell .
+\end{gathered}
+\]
+For each triple, let
+\[
+ h_0=(i-j)p^{-1}\bmod q,\quad m=h_0p-i,\quad
+ t_0=(-l-m)(pq)^{-1}\bmod r,
+\]
+with least nonnegative residues. Loop over $n=m+t_0pq+v pqr$ for $v=0,1,\ldots$ until $n>b^3$, keeping $n>\ell^2$. No smaller translate can occur since $m+t_0pq<pqr$. For each $n$ test only those $k$ satisfying
+\[
+ \ell\le k\le\min(b,2p-i,2q-j,2r-l,s+(n\bmod s)),\qquad k^2<n\le k^3 .
+\]
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+File & Congruence candidates & Pairs tested & Survivors\\
+\midrule
+\file{cube.cpp} & $416\,431\,345$ & $97\,130\,986$ & 0\\
+\file{iis-cube.cpp} & $415\,518\,975$ & $95\,402\,724$ & 169\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first program, starting at $36$, checks all base-$p$ digits for every prime $p\le k$. The absence of survivors proves Theorem~\ref{th:main} in the initial range. The second program, starting at $239$, checks only the units digit for each $k/2<p\le k$. All $169$ survivors satisfy $k\le286$. There is exactly one with $k=286$, namely $n=15\,018\,454$. The program additionally checks
+\[
+ n\bmod p\ge k-p,\qquad
+ \lfloor n/p\rfloor\bmod p\ge1
+\]
+for all $27$ primes $143<p\le286$ in this example. Since $k$ has just two base-$p$ digits, none of these primes divides $\binom nk$. This proves the claimed sharpness in Theorem~\ref{th:window}.
+
+\subsection*{A separate check of the initial range}
+We repeated the computation in \file{cross-check.cpp} for each of the $19\,964$ columns $36\le k<20\,000$ over $2k\le n\le k^3$. For the first three primes $p,q,r$ above $k/2$ we loop over the admissible residues themselves, using complete tables of the maps $z\mapsto pz\bmod q$ and $z\mapsto pqz\bmod r$. The program checks that each map is bijective and verifies every inverse entry. It applies the remaining units tests to $4\,804\,389\,976$ candidates. For the $229\,489$ survivors it computes the prime exponents by Legendre's factorial formula, stopping as soon as a prime at most $k$ occurs. Every survivor had such a prime divisor. The complete lists of survivors for $k\ge239$ agree after sorting.
+
+\subsection*{Reproduction}
+
+Run the following commands in the directory containing the three text files and the four verification programs. Only Python 3.9 or later and a C++17 compiler are needed.
+\begin{verbatim}
+python3 verify-cube.py
+c++ -std=c++17 -O3 cube.cpp -o cube
+./cube
+c++ -std=c++17 -O3 iis-cube.cpp -o iis-cube
+./iis-cube
+c++ -std=c++17 -O3 cross-check.cpp -o cross-check
+./cross-check
+\end{verbatim}
+The optional invocation \file{python3 verify-cube.py --flint} repeats the interval coverage check with \file{python-flint} as its primality implementation. The Python verifier uses arbitrary-precision integers. The C++ searches use signed 64-bit arithmetic with primes below $30\,000$. The products of three primes and the upper search bound $20\,000^3$, even with a one-step overshoot, fit in this type. All modular inverses are verified by multiplication. The small witness in Theorem~\ref{th:main} can also be checked by the single Python expression
+\begin{verbatim}
+math.gcd(math.comb(37619, 35), math.factorial(35)) == 1
+\end{verbatim}
+after importing \file{math}.
+
+\section{Scope of the Lean proof}
+
+The target \file{Cubic.many_carries} is Theorem~\ref{th:wide}. Its only explicit hypothesis beyond the parameters is \file{Window.ThetaBound}, exactly \eqref{theta}. The trigonometric identities, the finite difference estimates, the kernel argument and the numerical inequalities are proved in Lean. In particular this part is independent of every computation on the initial and middle ranges.
+
+The proofs of \file{Cubic.sharp_cubic} and \file{Cubic.sharp_upper_half} take additional arguments from the finite verifications and the companion paper.
+\begin{itemize}
+\item \file{Cubic.Quadruples} supplies the integer rows of \eqref{eq:cover}. The proof of \file{Cubic.hit_of_row} converts the cleared partial fractions identity, positive weights and the two inequalities for a row into a units carry.
+\item \file{Cubic.InitialAll} or \file{Cubic.InitialDigits} supplies the corresponding finite verification below $20\,000$. Both sharpness witnesses, at $35$ and $286$, are proved directly by the Lean kernel.
+\item The companion project~\cite{A} supplies the square-range implication. The remaining arguments \file{Window.Blocks} and \file{Window.Initial}, and additionally \file{Window.Small} and \file{Window.Low} for Theorem~\ref{th:main}, are respectively the finite tables and the complementary-index theorem documented there.
+\end{itemize}
+The cited prime estimates, the complementary-index input and the computer enumerations are outside this formalization. The file \file{Cubic.lean} prints the final statements and $26$ axiom reports, each containing only standard Lean axioms.
+
+\subsection*{Acknowledgements}
+OpenAI Codex was used as a research, proof development, verification and writing tool. The author is responsible for the statements and their interpretation.
+
+\begin{thebibliography}{99}
+
+\bibitem{A}
+I.~R.~Andrei.
+\href{https://github.com/IulianRobert94/erdos-selfridge-square/blob/main/paper/erdos-selfridge-square.pdf}{The square conjecture for the Erd\H{o}s--Selfridge function and the sharp threshold 239}.
+Companion preprint, 2026.
+
+\bibitem{ELS}
+P.~Erd\H{o}s, C.~B.~Lacampagne and J.~L.~Selfridge.
+\href{https://doi.org/10.1090/S0025-5718-1993-1199990-6}{Estimates of the least prime factor of a binomial coefficient}.
+\emph{Math. Comp.} 61 (1993), 215--224.
+See \href{https://www.jstor.org/stable/2152948}{p.~218}, the paragraph immediately before Lemma~1 and the lemma itself.
+
+\bibitem{IIS}
+\href{https://isitsolved.com/conjectures/IIS-N-00002}{Conjecture IIS-N-00002}.
+\emph{Is It Solved?}, November 2026. The question concerns the interval $2k\le n<k^2$.
+
+\bibitem{Im}
+Imaginary1.
+\href{https://isitsolved.com/journal/2611.00539/erdos-1094-no-new-exception-with-n-k2-for-k-107-k-1000}{Erd\H{o}s \#1094: no new exception with $n<k^2$ for $k\le10^7$ ($k\le1000$ in the Lean kernel), and criteria for all $n\ge2k$}.
+\emph{Is It Solved?}, iis:2611.00539 (2026), computation~3.
+
+\bibitem{Ko}
+S.~V.~Konyagin.
+\href{https://doi.org/10.1112/S0025579300007555}{Estimates of the least prime factor of a binomial coefficient}.
+\emph{Mathematika} 46 (1999), 41--55.
+
+\bibitem{BKLNW}
+S.~Broadbent, H.~Kadiri, A.~Lumley, N.~Ng and K.~Wilk.
+\href{https://doi.org/10.1090/mcom/3643}{Sharper bounds for the Chebyshev function $\theta(x)$}.
+\emph{Math. Comp.} 90 (2021), 2281--2315.
+See \href{https://arxiv.org/pdf/2002.11068v2\#page=5}{arXiv:2002.11068v2, p.~5} for the constants $m_3=M_3=0.0244$ from $e^{30}$.
+
+\bibitem{SSW}
+B.~Sorenson, J.~P.~Sorenson and J.~Webster.
+\href{https://doi.org/10.2140/obs.2020.4.371}{An algorithm and estimates for the Erd\H{o}s--Selfridge function}.
+\emph{Open Book Ser.} 4 (2020), 371--385.
+
+\bibitem{SW}
+J.~Sorenson and J.~Webster.
+\href{https://doi.org/10.1090/mcom/3134}{Strong pseudoprimes to twelve bases}.
+\emph{Math. Comp.} 86 (2017), 985--1003. See also \href{https://arxiv.org/pdf/1509.00864\#page=2}{Theorem~1.1 in the preprint}.
+
+\end{thebibliography}
+\end{document}

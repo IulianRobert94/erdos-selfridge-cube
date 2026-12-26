@@ -1,0 +1,17 @@
+name = "CubicPrimeWindow"
+version = "1.0.0"
+defaultTargets = ["Cubic"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[require]]
+name = "PrimeWindow"
+git = "https://github.com/IulianRobert94/erdos-selfridge-square.git"
+rev = "645c652b78886e48d70aa4163fe5fd069d9ea118"
+
+[[lean_lib]]
+name = "Cubic"

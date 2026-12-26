@@ -1,0 +1,40 @@
+name: Check the cubic prime window
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  theorem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      LEAN_NUM_THREADS: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: true
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check final declarations
+        run: lake env lean Cubic.lean
+      - name: Verify the prime quadruples and the initial ranges
+        run: |
+          set -euo pipefail
+          mkdir -p tmp
+          python3 -B verify-cube.py > tmp/cover.txt
+          diff -u verification/cover.txt tmp/cover.txt
+          for name in cube iis-cube cross-check; do
+            c++ -O3 -std=c++17 -Wall -Wextra -Werror "$name.cpp" -o "tmp/$name"
+            "tmp/$name" > "tmp/$name.txt"
+            diff -u "verification/$name.txt" "tmp/$name.txt"
+          done
+          diff -u <(grep '^survivor ' tmp/iis-cube.txt | LC_ALL=C sort) <(grep '^survivor ' tmp/cross-check.txt | LC_ALL=C sort)
